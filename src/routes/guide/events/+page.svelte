@@ -4,5 +4,5 @@
 </script>
 
 <div>
-  <Marked filePath={asset('/guide/callback.md')} />
+  <Marked filePath={asset('/guide/events.md')} />
 </div>

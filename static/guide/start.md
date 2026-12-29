@@ -1,6 +1,6 @@
 # Start
 
-## Installation
+## Install
 
 ```sh [npm]
 npm i svelte-virtual-sortable
@@ -12,7 +12,11 @@ npm i svelte-virtual-sortable
 <script>
   import VirtualList from 'svelte-virtual-sortable';
 
-  let items = [{id: '1', text: 'a'}, {id: '2', text: 'b'}, ...];
+  let items = [
+    { id: 'a', text: 'a' },
+    { id: 'b', text: 'b' },
+    { id: 'c', text: 'c' },
+  ];
 
   function onDrop(event) {
     items = event.list;

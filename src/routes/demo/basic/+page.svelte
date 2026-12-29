@@ -14,7 +14,7 @@
 
 <style scoped>
   :global(.basic-virtual-list) {
-    height: 60vh;
+    height: 500px;
     padding: 5px;
     font-size: 14px;
   }

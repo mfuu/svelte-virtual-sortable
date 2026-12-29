@@ -65,12 +65,12 @@
   :global(.list-item) {
     position: relative;
     border-radius: 5px;
-    box-shadow: 0px 2px 10px -5px #57bbb4;
+    box-shadow: 0px 2px 10px -5px var(--docs-list-item-border);
     padding: 16px;
   }
 
   :global(.chosen) {
-    box-shadow: 0px 0px 0px 2px #306aa4;
+    box-shadow: 0px 0px 0px 2px var(--docs-drop-border);
   }
 
   :global(.handle) {

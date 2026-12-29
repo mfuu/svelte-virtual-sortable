@@ -3,9 +3,7 @@
   import Sortable from 'sortable-dnd';
   import {
     CoreService,
-    debounce,
     getDataKey,
-    isEqual,
     SortableAttrs,
     VirtualAttrs,
     type CoreOptions,
@@ -14,40 +12,40 @@
     type Range,
     type ScrollEvent,
   } from './core';
-  import type { EventType, KeyValueType, VirtualListProps } from './types.d.ts';
+  import type { CallbackEvent, KeyValueType, VirtualListProps } from './types.d.ts';
   import Tr from './Tr.svelte';
   import Item from './Item.svelte';
   import { Previous } from './previous.svelte';
   import { cssStringify } from './utils';
 
   let {
-    dataKey = '',
+    dataKey = () => undefined,
     dataSource = [],
-    tableMode = false,
 
     size = undefined,
     keeps = 30,
+    group = undefined,
+    handle = undefined,
     buffer = undefined,
     scroller = undefined,
+    lockAxis = undefined,
     direction = 'vertical',
+    draggable = '[role="item"]',
+    tableMode = false,
+    keepOffset = false,
     debounceTime = 0,
     throttleTime = 0,
-    keepOffset = false,
 
     delay = 0,
-    group = '',
-    handle = '',
-    lockAxis = undefined,
     disabled = false,
     sortable = true,
-    draggable = '[role="item"]',
     animation = 150,
     autoScroll = true,
     scrollSpeed = { x: 10, y: 10 },
-    ghostClass = '',
+    ghostClass = undefined,
     ghostStyle = {},
-    chosenClass = '',
-    placeholderClass = '',
+    chosenClass = undefined,
+    placeholderClass = undefined,
     appendToBody = false,
     scrollThreshold = 55,
     delayOnTouchOnly = false,
@@ -58,11 +56,11 @@
     itemTag = 'div',
 
     style = {},
-    className = '',
+    className = undefined,
     wrapStyle = {},
-    wrapClass = '',
+    wrapClass = undefined,
     itemStyle = {},
-    itemClass = '',
+    itemClass = undefined,
 
     item: itemSnippet,
     header: headerSnippet,
@@ -73,74 +71,48 @@
 
   let core: CoreService<KeyValueType>;
   let range: Range = $state({ start: 0, end: 0, front: 0, behind: 0 });
-  let dragging: KeyValueType = $state('');
+  let dragging: KeyValueType = $state(undefined);
 
   let rootElRef: HTMLElement;
   let wrapElRef: HTMLElement;
 
-  /**
-   * Get item size by data-key
-   */
   export function getSize(key: KeyValueType) {
-    return core.virtual.getSize(key);
+    return core?.virtual.getSize(key) ?? 0;
   }
 
-  /**
-   * Get current scroll offset
-   */
   export function getOffset() {
-    return core.virtual.getOffset();
+    return core?.virtual.getOffset() ?? 0;
   }
-  /**
-   * Get client viewport size
-   */
+
   export function getClientSize() {
-    return core.virtual.getClientSize();
+    return core?.virtual.getClientSize() ?? 0;
   }
 
-  /**
-   * Get scroll size
-   */
   export function getScrollSize() {
-    return core.virtual.getScrollSize();
+    return core?.virtual.getScrollSize() ?? 0;
   }
 
-  /**
-   * Scroll to the specified offset
-   */
   export function scrollToOffset(offset: number) {
-    core.virtual.scrollToOffset(offset);
+    core?.virtual.scrollToOffset(offset);
   }
 
-  /**
-   * Scroll to the specified index position
-   */
   export function scrollToIndex(index: number, align?: 'top' | 'bottom' | 'auto') {
-    core.virtual.scrollToIndex(index, align);
+    core?.virtual.scrollToIndex(index, align);
   }
 
-  /**
-   * Scroll to the specified data-key position
-   */
   export function scrollToKey(key: KeyValueType, align?: 'top' | 'bottom' | 'auto') {
     const index = uniqueKeys.indexOf(key);
     if (index > -1) {
-      core.virtual.scrollToIndex(index, align);
+      core?.virtual.scrollToIndex(index, align);
     }
   }
 
-  /**
-   * Scroll to top of list
-   */
   export function scrollToTop() {
-    core.virtual.scrollToOffset(0);
+    core?.virtual.scrollToOffset(0);
   }
 
-  /**
-   * Scroll to bottom of list
-   */
   export function scrollToBottom() {
-    core.virtual.scrollToBottom();
+    core?.virtual.scrollToBottom();
   }
 
   // ========================================== data update ==========================================
@@ -151,7 +123,7 @@
   onMount(() => {
     range.end = keeps - 1;
 
-    onDataSourceUpdate();
+    onDataSourceChange();
     installVirtualSortable();
   });
 
@@ -162,10 +134,10 @@
   $effect(() => {
     dataSource;
 
-    untrack(() => onDataSourceUpdate());
+    untrack(() => onDataSourceChange());
   });
 
-  function onDataSourceUpdate() {
+  function onDataSourceChange() {
     updateUniqueKeys();
     detectRangeChange(lastListLength, dataSource.length);
 
@@ -206,22 +178,22 @@
       return;
     }
 
-    let newRange = { ...range };
+    let start = range.start;
     if (
       oldListLength > keeps &&
       newListLength > oldListLength &&
-      newRange.end === oldListLength - 1 &&
+      range.end === oldListLength - 1 &&
       core?.virtual.isReachedBottom()
     ) {
-      newRange.start++;
+      start++;
     }
 
-    core?.virtual.updateRange(newRange);
+    core?.virtual.updateRange(start);
   }
 
   const dispatchEvent = (
-    name: keyof VirtualListProps<T> & EventType,
-    ...args: Parameters<NonNullable<VirtualListProps<T>[keyof VirtualListProps<T> & EventType]>>
+    name: keyof VirtualListProps<T> & CallbackEvent,
+    ...args: Parameters<NonNullable<VirtualListProps<T>[keyof VirtualListProps<T> & CallbackEvent]>>
   ) => {
     const handler = restProps[name];
     handler && handler.apply(null, args);
@@ -270,9 +242,14 @@
     if (!core) return;
 
     coreAttrsKeys.forEach((attr) => {
-      if (previousCoreAttrs.current?.[attr] !== coreAttrs[attr]) {
-        core?.option(attr as keyof CoreOptions<KeyValueType>, coreAttrs[attr]);
+      if (Object.is(coreAttrs[attr], previousCoreAttrs.current?.[attr])) return;
+
+      let value = coreAttrs[attr];
+      if (attr === 'scroller' && !value) {
+        value = rootElRef;
       }
+
+      core.option(attr as keyof CoreOptions<KeyValueType>, value);
     });
   }
 
@@ -295,23 +272,15 @@
     });
   }
 
-  const handleToTop = debounce(() => {
-    listLengthWhenTopLoading = dataSource.length;
-    dispatchEvent('onTop');
-  }, 50);
-
-  const handleToBottom = debounce(() => {
-    dispatchEvent('onBottom');
-  }, 50);
-
   function handleScroll(event: ScrollEvent) {
     dispatchEvent('onScroll', event);
 
     listLengthWhenTopLoading = 0;
-    if (event.top) {
-      handleToTop();
+    if (!!dataSource.length && event.top) {
+      listLengthWhenTopLoading = dataSource.length;
+      dispatchEvent('onTop');
     } else if (event.bottom) {
-      handleToBottom();
+      dispatchEvent('onBottom');
     }
   }
 
@@ -323,15 +292,15 @@
 
   function onItemResized(key: KeyValueType, size: number) {
     // ignore changes for dragging element
-    if (isEqual(key, dragging) || !core) {
+    if (!core || key === dragging) {
       return;
     }
 
-    const sizes = core?.virtual.sizes.size;
-    core?.virtual.updateItemSize(key, size);
+    const sizes = core.virtual.sizes.size;
+    core.virtual.updateItemSize(key, size);
 
     if (sizes === keeps - 1 && dataSource.length > keeps) {
-      core?.virtual.updateRange(range);
+      core.virtual.updateRange(range.start);
     }
   }
 
@@ -340,12 +309,14 @@
     const item = dataSource[index];
 
     dragging = key;
-    Sortable.store.draggingItem = item as any;
+    Sortable.store.draggingItem = item;
 
     dispatchEvent('onDrag', { ...event, item });
   }
 
   function handleDrop(event: DropEvent<KeyValueType>) {
+    dragging = undefined;
+
     const item = Sortable.store.draggingItem;
     const { oldIndex, newIndex } = event;
 
@@ -360,8 +331,6 @@
       newList.splice(oldIndex, 1);
       newList.splice(newIndex, 0, item);
     }
-
-    dragging = '';
 
     dispatchEvent('onDrop', { ...event, item, list: newList, oldList });
   }
@@ -420,12 +389,11 @@
     {/if}
     {#each renderItems as { item, index, key } (key)}
       <Item
-        tag={itemElTag}
-        style={itemStyle}
-        className={itemClass}
-        itemKey={key}
-        {dragging}
+        {key}
         {isHorizontal}
+        tag={itemElTag}
+        style={{ ...itemStyle, display: key === dragging ? 'none' : undefined }}
+        className={itemClass}
         onResize={onItemResized}
       >
         {@render itemSnippet?.({ item, index, key })}

@@ -5,8 +5,11 @@
   import { resolve } from '$app/paths';
   import { browser } from '$app/environment';
 
+  const themeStorageKey = 'svelte-virtual-sortable-theme';
+
   let { children } = $props();
 
+  let theme = $state('light');
   let activeTab = $state('');
   let activeMenu = $state('');
   let asideMenus = $state([]);
@@ -15,8 +18,8 @@
     guide: [
       { label: 'Start', value: 'start', page: resolve('/guide/start') },
       { label: 'Props', value: 'props', page: resolve('/guide/props') },
+      { label: 'Events', value: 'events', page: resolve('/guide/events') },
       { label: 'Methods', value: 'methods', page: resolve('/guide/methods') },
-      { label: 'Callback', value: 'callback', page: resolve('/guide/callback') },
     ],
     demo: [
       { label: 'Basic', value: 'basic', page: resolve('/demo/basic') },
@@ -24,6 +27,7 @@
       { label: 'Horizontal', value: 'horizontal', page: resolve('/demo/horizontal') },
       { label: 'ScrollTo', value: 'scrollto', page: resolve('/demo/scrollto') },
       { label: 'Table', value: 'table', page: resolve('/demo/table') },
+      { label: 'Chatroom', value: 'chatroom', page: resolve('/demo/chatroom') },
     ],
   });
 
@@ -62,8 +66,27 @@
     document.removeEventListener('click', (e) => changeAsideVisibleHidden(e));
   }
 
+  function toggleTheme() {
+    theme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+
+    try {
+      localStorage.setItem(themeStorageKey, theme);
+    } catch {}
+  }
+
   onMount(() => {
     browser && addClickEventListener();
+
+    let storedTheme = null;
+    try {
+      storedTheme = localStorage.getItem(themeStorageKey);
+    } catch {}
+
+    theme =
+      storedTheme ||
+      (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   });
 
   onDestroy(() => {
@@ -86,6 +109,13 @@
       {/each}
     </div>
     <div class="divider"></div>
+    <button
+      type="button"
+      class="icon theme-toggle cursor-pointer"
+      class:is-dark={theme === 'dark'}
+      onclick={toggleTheme}
+      title="Toggle dark mode"
+    ></button>
     <a
       class="icon social-github cursor-pointer"
       href="https://github.com/mfuu/svelte-virtual-sortable"
@@ -146,7 +176,7 @@
       font-size: 16px;
       font-weight: 600;
       background-color: transparent;
-      border-bottom: 1px solid #e2e2e3;
+      border-bottom: 1px solid var(--docs-border);
     }
 
     .fill {
@@ -159,16 +189,30 @@
       justify-content: flex-end;
       height: 100%;
       padding-right: 32px;
-      border-bottom: 1px solid #e2e2e3;
-      background: #ffffff;
+      border-bottom: 1px solid var(--docs-border);
+      background: var(--docs-bg);
 
       .icon {
         width: 20px;
         height: 20px;
-        color: rgba(60, 60, 67, 0.78);
+        color: var(--docs-text-muted);
 
         &:hover {
-          color: rgba(60, 60, 67);
+          color: var(--docs-text);
+        }
+      }
+
+      .theme-toggle {
+        margin-right: 20px;
+        padding: 0;
+        border: 0;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/%3E%3C/svg%3E")
+          no-repeat;
+
+        &.is-dark {
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Cpath d='M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'/%3E%3C/svg%3E")
+            no-repeat;
         }
       }
     }
@@ -179,7 +223,7 @@
 
       &.active,
       &:hover {
-        color: #3451b2;
+        color: var(--docs-accent);
       }
 
       &.active {
@@ -192,7 +236,7 @@
       margin-right: 24px;
       width: 1px;
       height: 24px;
-      background-color: #e2e2e3;
+      background-color: var(--docs-border);
     }
   }
 
@@ -203,7 +247,7 @@
     bottom: 0;
     left: 0;
     z-index: 50;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--docs-overlay);
     transition: opacity 0.5s;
   }
 
@@ -215,7 +259,7 @@
     z-index: 25;
     padding: 32px 32px 96px;
     width: 272px;
-    background-color: #f6f6f7;
+    background-color: var(--docs-bg-subtle);
     opacity: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -244,7 +288,7 @@
       cursor: pointer;
 
       &.active {
-        color: #3451b2;
+        color: var(--docs-accent);
         font-weight: 700;
       }
     }
@@ -258,8 +302,8 @@
     width: 100%;
     height: 48px;
     padding: 0 32px;
-    border-bottom: 1px solid #e2e2e3;
-    background: #ffffff;
+    border-bottom: 1px solid var(--docs-border);
+    background: var(--docs-bg);
 
     .icon {
       display: inline-block;
@@ -273,7 +317,7 @@
       font-size: 12px;
 
       &:hover {
-        color: rgba(60, 60, 67);
+        color: var(--docs-text);
       }
     }
   }
@@ -281,7 +325,7 @@
   .content {
     max-width: 800px;
     margin: 0 auto;
-    padding: 32px 24px 96px;
+    padding: 32px 24px;
   }
 
   @media (min-width: 960px) {
@@ -294,13 +338,13 @@
     }
 
     .header .fill {
-      border-bottom-color: #e2e2e3;
+      border-bottom-color: var(--docs-border);
     }
 
     .aside {
       padding-top: 64px;
       max-width: 100%;
-      background-color: #f6f6f7;
+      background-color: var(--docs-bg-subtle);
       opacity: 1;
       visibility: visible;
       box-shadow: none;
@@ -317,13 +361,13 @@
     }
 
     .content {
-      padding: 48px 32px 0;
+      padding: 48px 32px;
     }
   }
 
   @media (min-width: 768px) {
     .content {
-      padding: 48px 32px 128px;
+      padding: 48px 32px;
     }
   }
 </style>

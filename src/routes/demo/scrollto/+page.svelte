@@ -11,10 +11,10 @@
   }
 </script>
 
-<button on:click={() => scrollToIndex()}>
-  Scroll to <input type="text" bind:value={index} on:click={(e) => e.stopPropagation()} />
+<button onclick={() => scrollToIndex()}>
+  Scroll to <input type="text" bind:value={index} onclick={(e) => e.stopPropagation()} />
   Align
-  <select bind:value={align} on:click={(e) => e.stopPropagation()}>
+  <select bind:value={align} onclick={(e) => e.stopPropagation()}>
     <option value="auto">auto</option>
     <option value="top">top</option>
     <option value="bottom">bottom</option>
@@ -33,7 +33,7 @@
 
 <style scoped>
   :global(.basic-virtual-list) {
-    height: 60vh;
+    height: 500px;
     padding: 5px;
     font-size: 14px;
   }

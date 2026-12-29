@@ -20,7 +20,7 @@
 <style scoped>
   :global(.horizontal-virtual-list) {
     display: flex;
-    height: 60vh;
+    height: 500px;
     padding: 5px;
     font-size: 14px;
   }
@@ -32,7 +32,7 @@
   :global(.horizontal-list-item) {
     position: relative;
     border-radius: 5px;
-    box-shadow: 0px 2px 10px -5px #57bbb4;
+    box-shadow: 0px 2px 10px -5px var(--docs-list-item-border);
     padding: 16px;
     width: fit-content;
   }

@@ -21,7 +21,7 @@ export function getPageData(count, currentLength) {
   return items;
 }
 
-function getSentences(min = 1, max = 6) {
+export function getSentences(min = 1, max = 6) {
   const sentences = sentenceArray[Mock.Random.pick([0, 1, 2])];
   const results = [];
 

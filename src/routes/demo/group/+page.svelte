@@ -27,7 +27,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    height: 60vh;
+    height: 500px;
     padding: 5px;
   }
 

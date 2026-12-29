@@ -24,7 +24,7 @@
 
 <style scoped>
   :global(.table-virtual-list) {
-    height: 60vh;
+    height: 500px;
     font-size: 14px;
     padding: 0 5px;
   }

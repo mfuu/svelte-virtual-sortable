@@ -1,12 +1,15 @@
-import type { Group, ScrollSpeed, SortableEvent } from 'sortable-dnd';
-import type { Range, ScrollEvent } from './core';
+import type { EventType, Group, ScrollSpeed, SortableEvent } from 'sortable-dnd';
+import type { KeyPath, Range, ScrollEvent } from './core';
 import type { Snippet } from 'svelte';
 
 export type Getter<T> = () => T;
 
 export type KeyValueType = any;
 
-export type EventType = 'onTop' | 'onBottom' | 'onScroll' | 'onDrag' | 'onDrop' | 'onRangeChange';
+export type DataKey<T> = KeyPath<T> | ((item: T) => KeyValueType);
+
+export type CallbackEvent =
+  'onTop' | 'onBottom' | 'onScroll' | 'onDrag' | 'onDrop' | 'onRangeChange';
 
 export interface DragEvent<T> {
   key: KeyValueType;
@@ -27,25 +30,25 @@ export interface DropEvent<T> {
 }
 
 export interface VirtualListProps<T> {
-  dataKey?: string | ((item: T) => KeyValueType);
+  dataKey?: DataKey<T> | ((item: T) => KeyValueType);
   dataSource: T[];
 
   size?: number;
   keeps?: number;
   buffer?: number;
   group?: Group | string;
-  handle?: string;
+  handle?: string | ((event: EventType) => boolean);
   lockAxis?: 'x' | 'y';
   scroller?: HTMLElement | Document;
   direction?: 'vertical' | 'horizontal';
   tableMode?: boolean;
+  draggable?: string;
   debounceTime?: number;
   throttleTime?: number;
 
   delay?: number;
   disabled?: boolean;
   sortable?: boolean;
-  draggable?: string;
   animation?: number;
   keepOffset?: boolean;
   autoScroll?: boolean;
@@ -54,6 +57,11 @@ export interface VirtualListProps<T> {
   scrollThreshold?: number;
   delayOnTouchOnly?: boolean;
   dropOnAnimationEnd?: boolean;
+
+  ghostStyle?: Partial<CSSStyleDeclaration>;
+  ghostClass?: string;
+  chosenClass?: string;
+  placeholderClass?: string;
 
   rootTag?: string;
   style?: Partial<CSSStyleDeclaration>;
@@ -64,11 +72,6 @@ export interface VirtualListProps<T> {
   itemTag?: string;
   itemStyle?: Partial<CSSStyleDeclaration>;
   itemClass?: string;
-
-  ghostStyle?: Partial<CSSStyleDeclaration>;
-  ghostClass?: string;
-  chosenClass?: string;
-  placeholderClass?: string;
 
   item?: Snippet<[{ item: T; index: number; key: KeyValueType }]>;
   header?: Snippet;
@@ -84,11 +87,10 @@ export interface VirtualListProps<T> {
 
 export interface ListItemProps {
   tag: string;
+  key: KeyValueType;
   style: Partial<CSSStyleDeclaration>;
   className: string;
   isHorizontal: boolean;
-  itemKey: KeyValueType;
-  dragging: KeyValueType;
   onResize: (key: KeyValueType, size: number) => void;
   children?: Snippet;
 }
