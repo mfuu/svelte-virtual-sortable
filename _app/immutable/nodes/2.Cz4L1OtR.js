@@ -1,0 +1,1 @@
+import"../chunks/A6HVjhvN.js";import"../chunks/CVn4f0v4.js";import{p as r,b as t,a as p}from"../chunks/B3gXbDxt.js";import{i as a}from"../chunks/BXDYcKvD.js";import{g as i}from"../chunks/DRy0VxRW.js";import{r as m}from"../chunks/CmNYZvj0.js";function h(s,o){r(o,!1),t(()=>{i(m("/guide/start"))}),a(),p()}export{h as component};
